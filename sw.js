@@ -1,7 +1,7 @@
 // Network-first service worker: always loads the latest page when online and falls
 // back to the cached copy when offline. It never touches requests to other origins,
 // so Google sign-in and Gmail API traffic are untouched.
-const CACHE = 'mail-sweeper-v1';
+const CACHE = 'mail-sweeper-v2';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -12,7 +12,7 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => k.startsWith('mail-sweeper-') && k !== CACHE).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
